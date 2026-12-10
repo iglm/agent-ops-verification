@@ -72,3 +72,25 @@ between) is still the bar for calling any agent fully automatic.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+<!-- ecosistema-lucas-mateo-2026-12-10 -->
+## Ecosystem of Lucas Mateo Tabares Franco
+
+This toolkit is one piece of a small public ecosystem by
+**Lucas Mateo Tabares Franco**:
+
+- [gembridge-companion](https://github.com/iglm/gembridge-companion) — the
+  MCP companion server whose missions this toolkit verifies; see its
+  [agent operating system architecture](https://github.com/iglm/gembridge-companion/blob/main/docs/agent-operating-system.md).
+- [agro-field-tools](https://github.com/iglm/agro-field-tools) — field
+  calculators for coffee and plantain farming.
+- [lucas-mateo-books-catalog](https://github.com/iglm/lucas-mateo-books-catalog)
+  — open, versioned catalog of the author's books with verified DOIs.
+- Author's website: https://lucasmateo.cloud
+
+## Use and maintenance
+
+Used by the author's own agent team in production: every improvement to
+the lease watchdog, the signed-dictum closer or the RAM rule is packaged
+here in the same mission that deploys it. Updated whenever a mechanism
+changes or a clean end-to-end probe changes the honest status above.
