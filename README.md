@@ -100,7 +100,7 @@ between) is still the bar for calling any agent fully automatic.
 
 MIT. See [LICENSE](LICENSE).
 
-## Safety hardening (1.1.0, local pending publication)
+## Safety hardening (1.1.0)
 - Naive datetimes, invalid reannouncement counts and missing mission ids fail loud.
 - A verdict closes only as exactly one anchored `verdict:` line; quoted or
   conflicting verdicts never close. Self-verification refusal is idempotent.
