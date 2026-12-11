@@ -96,6 +96,48 @@ between) is still the bar for calling any agent fully automatic.
 - The agent operating system architecture document lives in that
   companion repository under `docs/agent-operating-system.md`.
 
+## 🔀 Flujos de trabajo
+
+Tres diagramas para leer el repositorio sin abrir el código: qué pieza vigila qué, cómo avanza una misión sana y qué compuerta separa una entrega de un cierre válido.
+
+### 1. Arquitectura
+
+```mermaid
+flowchart TB
+  A["Misión reclamada"] --> B["lease_watchdog: lease y heartbeat"]
+  A --> C["Protocolo anti-estancamiento"]
+  B --> D["Reanuncio limitado y bloqueo visible"]
+  A --> E["Reporte del productor con evidencia"]
+  E --> F["verdict_registrar: veredicto firmado"]
+  F --> G["Cierre idempotente"]
+  G --> H["ram_cleanup: intermedios solo con manifiesto"]
+```
+
+### 2. Flujo de trabajo / uso paso a paso
+
+```mermaid
+flowchart LR
+  A["1. Reclamar la misión"] --> B["2. Renovar heartbeat mientras se trabaja"]
+  B --> C["3. Entregar reporte en el workspace"]
+  C --> D["4. Un verificador distinto emite veredicto"]
+  D --> E["5. El registrador cierra una sola vez"]
+  E --> F["6. Limpiar intermedios con manifiesto"]
+```
+
+### 3. Verificación y calidad
+
+```mermaid
+flowchart TB
+  A["Productor declara terminado"] --> B{"¿El veredicto lo firma otro agente?"}
+  B -->|No| C["Autoverificación rechazada"]
+  C --> A
+  B -->|Sí| D["Compuertas mecánicas: formato, conteos, campos"]
+  D --> E{"¿Evidencia suficiente y sin conflictos?"}
+  E -->|Sí| F["Cierre válido e idempotente"]
+  E -->|No| G["Rechazo con motivo y corrección"]
+  G --> A
+```
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
