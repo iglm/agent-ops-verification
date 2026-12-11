@@ -1,56 +1,67 @@
 """Verdict registrar: a signed verification verdict closes a mission.
-
-Rules that make it safe to run unattended every few minutes:
-- Only missions in verification, assigned to the named verifier.
-- Producer must differ from verifier (nobody approves their own work).
-- The verdict file is re-read and hashed; the closing event cites its
-  path and SHA-256 and declares assisted closure, never a faked claim.
-- Rejected / fix-first verdicts never close; the reason is recorded once.
-- Idempotent by mission + verdict hash: a second run changes nothing.
+Safe unattended: only in-verification, named verifier, producer != verifier,
+exactly one anchored `verdict:` line, conflict never closes, idempotent by
+mission + verdict hash (including refused self-verification, recorded once).
 """
 from __future__ import annotations
-
-import hashlib
-import re
+import hashlib, re
 from datetime import datetime, timezone
-
-CLOSING = re.compile(r"verdict:\s*(approved|approved-with-observations)\b", re.I)
-NON_CLOSING = re.compile(r"verdict:\s*(rejected|fix-before-applying|do-not-close)\b", re.I)
-
+VERDICT_LINE = re.compile(
+    r"^verdict:[ \t]*(approved|approved-with-observations|rejected|fix-before-applying|do-not-close)[ \t]*$",
+    re.I | re.M)
+CLOSING = {"approved", "approved-with-observations"}
 
 def verdict_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
+def parse_verdict(text: str) -> str | None:
+    """The single anchored verdict outside code fences, or None."""
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    found = [m.group(1).lower() for m in VERDICT_LINE.finditer(text)]
+    if len(found) != 1:
+        return None
+    return found[0]
 
 def register(queue: dict, verdicts: dict[str, str], verifier: str,
              now: datetime | None = None) -> list[dict]:
-    """verdicts maps mission id -> verdict file text. Returns actions."""
     now = now or datetime.now(timezone.utc)
-    actions = []
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    rev = queue.get("revision", 0)
+    if isinstance(rev, bool) or not isinstance(rev, int) or rev < 0:
+        raise ValueError(f"revision must be int >= 0, got {rev!r}")
+    ids = [m.get("id") for m in queue.get("missions", []) if isinstance(m, dict)]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate mission ids in queue")
+    actions = []; changed = False
     for m in queue.get("missions", []):
         text = verdicts.get(m.get("id"))
-        if text is None or m.get("state") != "in-verification":
+        if text is None or m.get("state") != "in-verification" or m.get("verifier") != verifier:
             continue
-        if m.get("verifier") != verifier:
-            continue
-        digest = verdict_hash(text)
-        history = m.setdefault("history", [])
+        digest = verdict_hash(text); history = m.setdefault("history", [])
         if any(e.get("verdict_sha256") == digest for e in history):
-            continue  # idempotent
-        if m.get("producer") == verifier:
-            actions.append({"mission": m["id"], "action": "refused_self_verification"})
             continue
-        if NON_CLOSING.search(text) or not CLOSING.search(text):
-            history.append({"event": "verdict_not_closing", "at": now.isoformat(),
+        producer = str(m.get("producer") or "").strip().lower()
+        if not producer or not str(verifier).strip() or producer == str(verifier).strip().lower():
+            history.append({"event": "refused_self_verification", "at": now.isoformat(),
                             "verdict_sha256": digest})
-            actions.append({"mission": m["id"], "action": "kept_in_verification"})
-            continue
+            actions.append({"mission": m["id"], "action": "refused_self_verification"})
+            changed = True; continue
+        verdict = parse_verdict(text)
+        if verdict not in CLOSING:
+            history.append({"event": "verdict_not_closing", "at": now.isoformat(),
+                            "verdict_sha256": digest, "verdict": verdict})
+            actions.append({"mission": m["id"], "action": "kept_in_verification", "verdict": verdict})
+            changed = True; continue
         m["state"] = "done"
         history.append({"event": "completed_assisted", "at": now.isoformat(),
-                        "verdict_sha256": digest,
+                        "verdict_sha256": digest, "verdict": verdict,
                         "note": "closed by verdict registrar; no claim faked"})
-        actions.append({"mission": m["id"], "action": "closed",
-                        "verdict_sha256": digest})
-    if actions:
-        queue["revision"] = int(queue.get("revision", 0)) + 1
+        actions.append({"mission": m["id"], "action": "closed", "verdict_sha256": digest})
+        changed = True
+    if changed:
+        queue["revision"] = rev + 1
     return actions
+
+if __name__ == "__main__":
+    import sys; print("library module: no CLI; import register()"); sys.exit(2)
