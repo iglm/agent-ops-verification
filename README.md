@@ -34,8 +34,10 @@ infrastructure, credentials or client data are included.
 Standard library only, Python 3.10+.
 
 ```bash
-python3 -m pytest tests/ -q        # or: python3 tests/test_agent_ops.py
-python3 src/lease_watchdog.py examples/queue.example.json
+python3 tests/test_agent_ops.py && python3 tests/test_adversarial.py
+python3 examples/demo.py
+python3 src/lease_watchdog.py examples/queue.example.json          # dry-run, writes nothing
+python3 src/lease_watchdog.py examples/queue.example.json --write  # atomic persist + .bak
 ```
 
 Each module is small, deterministic and fail-loud: a mechanism that cannot
@@ -73,24 +75,9 @@ between) is still the bar for calling any agent fully automatic.
 
 MIT. See [LICENSE](LICENSE).
 
-<!-- ecosistema-lucas-mateo-2026-12-10 -->
-## Ecosystem of Lucas Mateo Tabares Franco
-
-This toolkit is one piece of a small public ecosystem by
-**Lucas Mateo Tabares Franco**:
-
-- [gembridge-companion](https://github.com/iglm/gembridge-companion) — the
-  MCP companion server whose missions this toolkit verifies; see its
-  [agent operating system architecture](https://github.com/iglm/gembridge-companion/blob/main/docs/agent-operating-system.md).
-- [agro-field-tools](https://github.com/iglm/agro-field-tools) — field
-  calculators for coffee and plantain farming.
-- [lucas-mateo-books-catalog](https://github.com/iglm/lucas-mateo-books-catalog)
-  — open, versioned catalog of the author's books with verified DOIs.
-- Author's website: https://lucasmateo.cloud
-
-## Use and maintenance
-
-Used by the author's own agent team in production: every improvement to
-the lease watchdog, the signed-dictum closer or the RAM rule is packaged
-here in the same mission that deploys it. Updated whenever a mechanism
-changes or a clean end-to-end probe changes the honest status above.
+## Safety hardening (1.1.0, local pending publication)
+- Naive datetimes, invalid reannouncement counts and missing mission ids fail loud.
+- A verdict closes only as exactly one anchored `verdict:` line; quoted or
+  conflicting verdicts never close. Self-verification refusal is idempotent.
+- Cleanup refuses symlinks, filesystem root and home, checks protected
+  patterns against the real path, and fsyncs manifest intent before deletion.
