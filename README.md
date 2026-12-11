@@ -1,9 +1,34 @@
+<p align="center"><img src="assets/readme-hero.svg" alt="Agent Ops Verification — Lucas Mateo Tabares Franco" width="100%"></p>
+
+<p align="center">[![License: MIT](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/agent-ops-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/agent-ops-verification/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-0f3d24?style=flat-square&logo=python&logoColor=white)](https://github.com/iglm/agent-ops-verification) [![Last commit](https://img.shields.io/github/last-commit/iglm/agent-ops-verification?style=flat-square&color=f59e0b)](https://github.com/iglm/agent-ops-verification/commits) [![Author](https://img.shields.io/badge/author-Lucas%20Mateo%20Tabares%20Franco-7c4a12?style=flat-square)](https://lucasmateo.cloud)</p>
+
+<p align="center"><strong>Español</strong> · <a href="https://lucasmateo.cloud">lucasmateo.cloud</a> · <a href="https://github.com/iglm">Perfil de Lucas Mateo Tabares Franco</a></p>
+
 # Agent Ops Verification
 
-Watchdogs, leases, signed verification verdicts and anti-stall patterns for
-multi-agent systems that must not silently stall.
+Watchdogs, leases, veredictos firmados y patrones anti-estancamiento para sistemas multiagente que deben declarar su estado con evidencia: **emparejado ≠ despierta ≠ reclama ≠ entrega ≠ verificado**.
 
-By **Lucas Mateo Tabares Franco** (2026). MIT licensed.
+## Arquitectura en una mirada
+
+```mermaid
+flowchart LR
+  A["📥 Misión reclamada"] --> B["⏱️ Lease + heartbeat"]
+  B -->|vence| C["🔔 Reanuncio ≤3"]
+  C --> D["⛔ Bloqueo visible"]
+  B --> E["📄 Reporte en workspace"]
+  E --> F["🧑‍⚖️ Verificador distinto"]
+  F -->|veredicto firmado| G["✅ Cierre idempotente"]
+  F -->|rechazo| H["↩️ Corrección"]
+```
+
+## Qué incluye
+
+| Pieza | Garantía |
+|---|---|
+| `lease_watchdog.py` | Vencimiento visible, máximo 3 reanuncios y bloqueo declarado |
+| `verdict_registrar.py` | Solo cierra un veredicto firmado; productor ≠ verificador |
+| `ram_cleanup.py` | Intermedios fuera solo con manifiesto y destino final |
+| Protocolo anti-estancamiento | Heartbeat, TTL por tamaño, checkpoints y fencing |
 
 ## The problem
 
