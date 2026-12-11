@@ -1,8 +1,6 @@
 # Security
-
-- Report vulnerabilities privately to the repository owner instead of
-  opening a public issue with exploit details.
-- Never commit credentials, tokens, private keys or personal data.
-  Examples in this repository are synthetic.
-- The cleanup tool deletes files: run it in dry-run mode first and keep
-  its manifest.
+Supported: latest 1.x. Report vulnerabilities privately to the repository
+owner through GitHub Security Advisories; do not open a public issue with
+exploit details. Synthetic examples only; never commit credentials or
+private/client data. Cleanup is dry-run by default: enabling real deletion
+is the operator's decision.
