@@ -149,15 +149,6 @@ MIT. See [LICENSE](LICENSE).
 - Cleanup refuses symlinks, filesystem root and home, checks protected
   patterns against the real path, and fsyncs manifest intent before deletion.
 
+---
 
-## Estado, uso y privacidad (revisión 2026-12-13)
-
-**Qué hace:** Watchdogs, leases, signed verification verdicts and anti-stall patterns for multi-agent systems that must not silently stall.
-
-**Estado:** activo y en mantenimiento por la casa; revisión de documentación del 2026-12-13.
-
-**Uso:** seguir *Quick start*; las piezas se prueban aisladas antes de conectarlas a un sistema multiagente real.
-
-**Privacidad:** sin claves, tokens, credenciales ni datos personales u operativos privados en este README; los secretos viven fuera del repositorio, en el almacén seguro.
-
-**Autor:** Lucas Mateo Tabares Franco.
+*Cierre (revisión 2026-12-13): activo y en mantenimiento por la casa. Uso: seguir Quick start; las piezas se prueban aisladas antes de conectarlas a un sistema multiagente real. Sin claves, tokens ni datos privados en este README; los secretos viven fuera del repositorio, en el almacén seguro. Autor: Lucas Mateo Tabares Franco.*
