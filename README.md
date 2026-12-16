@@ -140,6 +140,23 @@ flowchart TB
   G --> A
 ```
 
+<!-- donaciones-lucas-mateo -->
+## Apoya este proyecto
+
+Este proyecto es gratuito y de código abierto bajo su licencia, y seguirá siéndolo. Si te resulta útil y quieres apoyar el trabajo de Lucas Mateo Tabares Franco, puedes hacer una donación voluntaria. Donar no es requisito para usarlo, no compra funciones ni soporte, y no cambia la licencia.
+
+- **Binance Pay ID (UID de Binance):** `73300140`
+
+<details>
+<summary>Donación con criptomonedas</summary>
+
+- **USDT (red BEP20 / BNB Smart Chain):** `0x21a82b85832c9bd69f09481ade36322aff25d125`
+- **BTC (red Bitcoin):** `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
+- **TRX (red Tron / TRC20; depósito mínimo >0,99 TRX):** `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+
+Usa únicamente la red indicada para cada activo; enviar por otra red puede causar la pérdida de los fondos.
+</details>
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
