@@ -1,4 +1,4 @@
-<p align="center"><a href="README.md"><strong>README (original)</strong></a> · <a href="README.es.md">Español</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.zh-CN.md">中文简体</a> · <a href="README.pt.md">Português</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a> · <a href="README.hi.md">हिन्दी</a></p>
 
 <p align="center"><img src="assets/readme-hero.svg" alt="Agent Ops Verification — Lucas Mateo Tabares Franco" width="100%"></p>
 
@@ -32,33 +32,27 @@ flowchart LR
 | `ram_cleanup.py` | Intermedios fuera solo con manifiesto y destino final |
 | Protocolo anti-estancamiento | Heartbeat, TTL por tamaño, checkpoints y fencing |
 
-## The problem
+## El problema
 
-Multi-agent systems fail quietly. An agent claims a task, its turn ends,
-nobody notices for hours, and the queue still says "in progress". A verifier
-is assigned but never wakes up. Intermediate folders pile up forever.
-"Connected" gets announced when only pairing was proven:
-paired ≠ wakes ≠ claims ≠ delivers ≠ verified.
+Los sistemas multiagente fallan en silencio. Un agente reclama una tarea, su turno termina, nadie lo nota por horas y la cola sigue diciendo «en progreso». Se asigna un verificador que nunca despierta. Las carpetas intermedias se acumulan para siempre. Se anuncia «conectado» cuando solo se probó el emparejamiento: emparejado ≠ despierta ≠ reclama ≠ entrega ≠ verificado.
 
-This repository packages the mechanisms that fixed those failures in a real
-production agent system, generalized with synthetic examples. No private
-infrastructure, credentials or client data are included.
+Este repositorio empaqueta los mecanismos que corrigieron esos fallos en un sistema de agentes real en producción, generalizados con ejemplos sintéticos. No se incluye infraestructura privada, credenciales ni datos de clientes.
 
-## The pieces
+## Las piezas
 
-| Piece | What it does |
+| Pieza | Qué hace |
 |---|---|
-| `src/lease_watchdog.py` | Expired leases are re-announced at most 3 times, then the mission is declared blocked, visibly. Never silently stuck. |
-| `src/verdict_registrar.py` | A signed verification verdict file closes a mission automatically and idempotently, citing the verdict path and SHA-256. Rejected verdicts never close. Producer can never verify their own work. |
-| `src/ram_cleanup.py` | Intermediate work folders are deleted automatically once a mission is completed and verified, with a manifest recording what was deleted and where the final result lives. Like RAM: freed after use. |
-| `docs/anti-stall-protocol.md` | Heartbeats, TTL by task size, checkpoints, fencing against zombie deliveries, distinct verifier. |
-| `docs/mission-contract-template.md` | A mission contract with objective stopping condition, deliverables and evidence. |
-| `docs/pre-delivery-checklist.md` | Anti-error checklist before delivering anything. |
-| `docs/harvested-guides.md` | Field guides harvested from real failures: connector diagnostics from logs, persistence probes, expired-lease re-announcement, server reports with verdict, declared repair prompts, agent-system failure audits. |
+| `src/lease_watchdog.py` | Los leases vencidos se reanuncian máximo 3 veces; luego la misión se declara bloqueada, de forma visible. Nunca queda atascada en silencio. |
+| `src/verdict_registrar.py` | Un archivo de veredicto de verificación firmado cierra una misión de forma automática e idempotente, citando la ruta del veredicto y su SHA-256. Los veredictos rechazados nunca cierran. El productor jamás puede verificar su propio trabajo. |
+| `src/ram_cleanup.py` | Las carpetas intermedias de trabajo se borran automáticamente cuando una misión está completa y verificada, con un manifiesto que registra qué se borró y dónde vive el resultado final. Como la RAM: se libera tras el uso. |
+| `docs/anti-stall-protocol.md` | Heartbeats, TTL por tamaño de tarea, checkpoints, fencing contra entregas zombi, verificador distinto. |
+| `docs/mission-contract-template.md` | Un contrato de misión con condición objetiva de parada, entregables y evidencia. |
+| `docs/pre-delivery-checklist.md` | Lista anti-errores antes de entregar cualquier cosa. |
+| `docs/harvested-guides.md` | Guías de campo cosechadas de fallos reales: diagnóstico de conectores desde registros, sondas de persistencia, reanuncio de leases vencidos, reportes de servidor con veredicto, prompts de reparación declarados, auditorías de fallos de sistemas de agentes. |
 
-## Quick start
+## Inicio rápido
 
-Standard library only, Python 3.10+.
+Solo biblioteca estándar, Python 3.10+.
 
 ```bash
 python3 tests/test_agent_ops.py && python3 tests/test_adversarial.py
@@ -67,36 +61,27 @@ python3 src/lease_watchdog.py examples/queue.example.json          # dry-run, wr
 python3 src/lease_watchdog.py examples/queue.example.json --write  # atomic persist + .bak
 ```
 
-Each module is small, deterministic and fail-loud: a mechanism that cannot
-prove what it did says so instead of pretending.
+Cada módulo es pequeño, determinista y falla en voz alta: un mecanismo que no puede probar lo que hizo lo dice, en vez de fingir.
 
-## Design rules
+## Reglas de diseño
 
-1. **Producer ≠ verifier ≠ decider.** Nobody approves their own work.
-2. **Mechanical gates first, judgment second.** Counts, uniqueness and
-   required fields are checked by code before any opinion.
-3. **Never fake a claim.** If a step was assisted or manual, the record
-   says so.
-4. **Idempotent closers.** Running a closer twice changes nothing the
-   second time.
-5. **Delete intermediates only with evidence** of where the final result
-   lives. When in doubt, keep.
-6. **Declare the stage proven.** Paired, wakes, claims, delivers and
-   verified are five different claims.
+1. **Productor ≠ verificador ≠ decisor.** Nadie aprueba su propio trabajo.
+2. **Primero las compuertas mecánicas, después el juicio.** Los conteos, la unicidad y los campos requeridos los revisa el código antes que cualquier opinión.
+3. **Nunca fingir una afirmación.** Si un paso fue asistido o manual, el registro lo dice.
+4. **Cierres idempotentes.** Correr un cierre dos veces no cambia nada la segunda vez.
+5. **Borrar intermedios solo con evidencia** de dónde vive el resultado final. Ante la duda, conservar.
+6. **Declarar la etapa probada.** Emparejado, despierta, reclama, entrega y verificado son cinco afirmaciones distintas.
 
-## Status
+## Estado
 
-Honest status: **in observation, not perfect.** These mechanisms run in
-production and have closed real verifications automatically, but a clean
-end-to-end probe (wake → claim → deliver → verify with no human prompt in
-between) is still the bar for calling any agent fully automatic.
+Estado honesto: **en observación, no perfecto.** Estos mecanismos corren en producción y han cerrado verificaciones reales de forma automática, pero una sonda limpia de punta a punta (despierta → reclama → entrega → verifica, sin ningún prompt humano en el medio) sigue siendo la vara para llamar a un agente totalmente automático.
 
-## Related
+## Relacionados
 
-- Companion MCP server for missions, gates and evidence:
+- Servidor MCP compañero para misiones, compuertas y evidencia:
   https://github.com/iglm/gembridge-companion
-- The agent operating system architecture document lives in that
-  companion repository under `docs/agent-operating-system.md`.
+- El documento de arquitectura del sistema operativo de agentes vive en ese
+  repositorio compañero, en `docs/agent-operating-system.md`.
 
 ## 🔀 Flujos de trabajo
 
@@ -143,31 +128,29 @@ flowchart TB
 <!-- donaciones-lucas-mateo -->
 ## Apoya este proyecto
 
-Este proyecto es gratuito y de código abierto bajo su licencia, y seguirá siéndolo. Si te resulta útil y quieres apoyar el trabajo de Lucas Mateo Tabares Franco, puedes hacer una donación voluntaria. Donar no es requisito para usarlo, no compra funciones ni soporte, y no cambia la licencia.
+Este proyecto es gratuito y de código abierto bajo su licencia, y así seguirá. Si te resulta útil y quieres apoyar el trabajo de Lucas Mateo Tabares Franco, puedes hacer una donación voluntaria. Donar no es requisito para usarlo, no compra funciones ni soporte y no cambia la licencia.
 
-- **Binance Pay ID (UID de Binance):** `73300140`
+- **ID de Binance Pay (UID de Binance):** `73300140`
 
 <details>
-<summary>Donación con criptomonedas</summary>
+<summary>Donación en criptomonedas</summary>
 
 - **USDT (red BEP20 / BNB Smart Chain):** `0x21a82b85832c9bd69f09481ade36322aff25d125`
 - **BTC (red Bitcoin):** `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
-- **TRX (red Tron / TRC20; depósito mínimo >0,99 TRX):** `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+- **TRX (red Tron / TRC20; depósito mínimo >0.99 TRX):** `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
 
-Usa únicamente la red indicada para cada activo; enviar por otra red puede causar la pérdida de los fondos.
+Usa solo la red indicada para cada activo; enviar por otra red puede causar la pérdida de los fondos.
 </details>
 
-## License
+## Licencia
 
-MIT. See [LICENSE](LICENSE).
+MIT. Véase [LICENSE](LICENSE).
 
-## Safety hardening (1.1.0)
-- Naive datetimes, invalid reannouncement counts and missing mission ids fail loud.
-- A verdict closes only as exactly one anchored `verdict:` line; quoted or
-  conflicting verdicts never close. Self-verification refusal is idempotent.
-- Cleanup refuses symlinks, filesystem root and home, checks protected
-  patterns against the real path, and fsyncs manifest intent before deletion.
+## Endurecimiento de seguridad (1.1.0)
+- Las fechas sin zona horaria, los conteos de reanuncio inválidos y los identificadores de misión ausentes fallan en voz alta.
+- Un veredicto cierra solo como exactamente una línea anclada `verdict:`; los veredictos citados o en conflicto nunca cierran. El rechazo de la autoverificación es idempotente.
+- La limpieza rechaza enlaces simbólicos, la raíz del sistema de archivos y el directorio personal, revisa los patrones protegidos contra la ruta real y hace fsync de la intención del manifiesto antes de borrar.
 
 ---
 
-*Cierre (revisión 2026-12-13): activo y en mantenimiento por la casa. Uso: seguir Quick start; las piezas se prueban aisladas antes de conectarlas a un sistema multiagente real. Sin claves, tokens ni datos privados en este README; los secretos viven fuera del repositorio, en el almacén seguro. Autor: Lucas Mateo Tabares Franco.*
+*Cierre (revisión 2026-12-13): activo y en mantenimiento por la casa. Uso: seguir Inicio rápido; las piezas se prueban aisladas antes de conectarlas a un sistema multiagente real. Sin claves, tokens ni datos privados en este README; los secretos viven fuera del repositorio, en el almacén seguro. Autor: Lucas Mateo Tabares Franco.*
